@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>MIKI - Made by DIPTO</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Press+Start+2P&family=Poppins:ital,wght@0,400;0,700;1,600&family=Pacifico&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-dark: #030a16;
+    --panel-bg: rgba(7, 22, 46, 0.85);
+    --neon-blue: #00d2ff;
+    --neon-glow: rgba(0, 210, 255, 0.6);
+    --text-light: #e0f7ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    background: radial-gradient(circle at top, #071d3d 0%, var(--bg-dark) 75%);
+    color: var(--text-light);
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Splash Intro Screen */
+  #splashScreen {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at center, #092652 0%, #020813 85%);
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    z-index: 999; transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+  #splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  .splash-logo {
+    font-family: 'Press Start 2P', cursive; font-size: 38px; font-weight: 800;
+    color: #ffffff; text-shadow: 0 0 15px var(--neon-blue), 0 0 30px var(--neon-blue);
+    letter-spacing: 3px; animation: pulseGlow 1.5s infinite alternate;
+  }
+  .splash-line {
+    width: 180px; height: 2px; background: var(--neon-blue);
+    box-shadow: 0 0 10px var(--neon-blue); margin: 14px 0 10px 0;
+    animation: expandLine 0.8s ease-out forwards;
+  }
+  .splash-credit {
+    font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 600;
+    color: #9beeff; letter-spacing: 1.5px;
+  }
+  @keyframes pulseGlow {
+    from { transform: scale(0.97); text-shadow: 0 0 10px var(--neon-blue); }
+    to { transform: scale(1.03); text-shadow: 0 0 22px var(--neon-blue), 0 0 35px #0077ff; }
+  }
+  @keyframes expandLine {
+    from { width: 0px; }
+    to { width: 200px; }
+  }
+
+  /* Header */
+  .top-bar {
+    width: 100%; max-width: 420px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--panel-bg); border: 1.5px solid var(--neon-blue);
+    color: var(--neon-blue); font-size: 18px;
+    display: flex; justify-content: center; align-items: center;
+    box-shadow: 0 0 10px var(--neon-glow); cursor: pointer;
+  }
+  .brand-title { text-align: center; }
+  .brand-title h1 {
+    font-family: 'Press Start 2P', cursive; font-size: 24px;
+    color: #fff; text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue);
+    letter-spacing: 2px;
+  }
+  .brand-title p { font-size: 11px; color: #8be9fd; margin-top: 4px; }
+  .watermark {
+    font-family: 'Press Start 2P', cursive; font-size: 44px;
+    color: rgba(0, 210, 255, 0.12); margin: 5px 0 -15px 0;
+    letter-spacing: 4px; pointer-events: none;
+  }
+
+  /* OLED Live Preview Screen */
+  .oled-frame {
+    width: 100%; max-width: 420px; height: 118px;
+    background: #020813; border: 2.5px solid var(--neon-blue);
+    border-radius: 30px; padding: 12px 18px;
+    box-shadow: 0 0 20px var(--neon-glow), inset 0 0 15px rgba(0, 210, 255, 0.3);
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px; position: relative; overflow: hidden;
+  }
+  .oled-time { text-align: center; font-family: 'Orbitron', sans-serif; color: var(--neon-blue); text-shadow: 0 0 8px var(--neon-blue); z-index: 2; }
+  .oled-time .time { font-size: 17px; font-weight: 800; }
+  .oled-time .ampm { font-size: 11px; }
+  .oled-center {
+    flex: 1; display: flex; justify-content: center; align-items: center;
+    height: 100%; overflow: hidden; padding: 0 6px;
+  }
+  .oled-date { text-align: center; font-family: 'Orbitron', sans-serif; font-size: 12px; color: var(--neon-blue); text-shadow: 0 0 8px var(--neon-blue); z-index: 2; }
+
+  /* Block Eyes Canvas in Preview */
+  #eyeCanvas { width: 130px; height: 68px; display: block; }
+  #textPreview {
+    display: none; font-size: 16px; color: var(--neon-blue);
+    text-shadow: 0 0 10px var(--neon-blue); text-align: center;
+    white-space: nowrap;
+  }
+
+  /* Cards */
+  .card {
+    width: 100%; max-width: 420px; background: var(--panel-bg);
+    border: 1.5px solid rgba(0, 210, 255, 0.45); border-radius: 18px;
+    padding: 14px; margin-bottom: 14px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(0, 210, 255, 0.1);
+  }
+  .card-header { font-size: 13px; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; color: #cceeff; }
+
+  /* Text Input */
+  .input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  input[type="text"] {
+    flex: 1; background: rgba(2, 10, 24, 0.9); border: 1.5px solid rgba(0, 210, 255, 0.4);
+    border-radius: 12px; padding: 10px 12px; color: #fff; font-size: 14px; outline: none;
+  }
+  input[type="text"]:focus { border-color: var(--neon-blue); box-shadow: 0 0 10px var(--neon-glow); }
+  .btn-primary {
+    background: linear-gradient(135deg, #0077ff, #00d2ff); border: none;
+    border-radius: 12px; padding: 0 16px; color: #fff; font-weight: 700;
+    box-shadow: 0 0 12px var(--neon-glow); cursor: pointer;
+  }
+
+  /* Fonts Grid */
+  .font-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .font-btn {
+    background: rgba(4, 15, 34, 0.9); border: 1px solid rgba(0, 210, 255, 0.3);
+    border-radius: 10px; padding: 8px 2px; text-align: center; color: #aaddff;
+    cursor: pointer; transition: 0.2s;
+  }
+  .font-btn.active {
+    border: 1.5px solid var(--neon-blue); background: rgba(0, 210, 255, 0.2);
+    box-shadow: 0 0 10px var(--neon-glow); color: #fff;
+  }
+  .font-btn span { display: block; font-size: 14px; margin-bottom: 3px; }
+  .font-btn small { font-size: 9px; display: block; }
+
+  /* 28 Animations Scrollable Grid */
+  .anim-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    max-height: 230px; overflow-y: auto; padding-right: 4px;
+  }
+  .anim-grid::-webkit-scrollbar { width: 4px; }
+  .anim-grid::-webkit-scrollbar-thumb { background: var(--neon-blue); border-radius: 4px; }
+
+  .action-box {
+    background: rgba(4, 15, 34, 0.9); border: 1px solid rgba(0, 210, 255, 0.3);
+    border-radius: 12px; padding: 9px 4px; text-align: center; color: var(--neon-blue);
+    cursor: pointer; transition: 0.2s;
+  }
+  .action-box.active, .action-box:active {
+    border: 1.5px solid var(--neon-blue); background: rgba(0, 210, 255, 0.25);
+    box-shadow: 0 0 12px var(--neon-glow); color: #fff;
+  }
+  .action-box .emoji { font-size: 18px; display: block; margin-bottom: 3px; }
+  .action-box .label { font-size: 10px; color: #cceeff; display: block; }
+
+  /* Games Grid */
+  .games-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+
+  /* Alarm & Connection */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 420px; }
+  .alarm-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  input[type="time"] {
+    background: rgba(2, 10, 24, 0.9); border: 1px solid var(--neon-blue);
+    border-radius: 8px; color: #fff; padding: 5px 6px; font-family: 'Orbitron', sans-serif; font-size: 12px;
+  }
+  .switch { position: relative; display: inline-block; width: 42px; height: 22px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #102a4c; transition: .3s; border-radius: 24px; border: 1px solid var(--neon-blue);
+  }
+  .slider:before {
+    position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px;
+    background-color: white; transition: .3s; border-radius: 50%;
+  }
+  input:checked + .slider { background-color: #0099ff; box-shadow: 0 0 10px var(--neon-blue); }
+  input:checked + .slider:before { transform: translateX(20px); }
+
+  .full-btn {
+    width: 100%; background: rgba(0, 140, 255, 0.2); border: 1px solid var(--neon-blue);
+    border-radius: 10px; padding: 8px; color: #fff; font-size: 12px; font-weight: 600;
+    cursor: pointer; box-shadow: 0 0 8px rgba(0, 210, 255, 0.3);
+  }
+  .status-line { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 11px 0; color: #00ff88; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #00ff88; box-shadow: 0 0 8px #00ff88; }
+  
+  /* IP Modal */
+  #ipModal {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85); justify-content: center; align-items: center; z-index: 99;
+  }
+  .modal-box {
+    background: #071d3d; border: 2px solid var(--neon-blue); border-radius: 16px;
+    padding: 20px; width: 85%; max-width: 340px; text-align: center;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Power-On Splash Intro -->
+  <div id="splashScreen">
+    <div class="splash-logo">MIKI 🗿</div>
+    <div class="splash-line"></div>
+    <div class="splash-credit">made by DIPTO 🌺</div>
+  </div>
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="icon-btn" onclick="openSettings()">⚙️</div>
+    <div class="brand-title">
+      <h1>MIKI 🗿</h1>
+      <p>made by DIPTO 🌺</p>
+    </div>
+    <div class="icon-btn" onclick="replayIntro()">ℹ️</div>
+  </div>
+
+  <div class="watermark">MIKI</div>
+
+  <!-- Live OLED Preview -->
+  <div class="oled-frame">
+    <div class="oled-time">
+      <div class="time" id="liveTime">11:35</div>
+      <div class="ampm" id="liveAmPm">PM</div>
+    </div>
+    <div class="oled-center">
+      <canvas id="eyeCanvas" width="130" height="68"></canvas>
+      <div id="textPreview">HELLO DIPTO</div>
+    </div>
+    <div class="oled-date" id="liveDate">02 DEC<br>2026</div>
+  </div>
+
+  <!-- Text & Font Card -->
+  <div class="card">
+    <div class="card-header">✏️ Custom Text & Font Style:</div>
+    <div class="input-row">
+      <input type="text" id="customText" placeholder="Enter your text..." maxlength="25">
+      <button class="btn-primary" onclick="sendText()">▶ Preview</button>
+    </div>
+    <div class="font-grid">
+      <div class="font-btn active" onclick="selectFont('bold', 'Poppins', this)"><span style="font-weight:800;">B</span><small>Bold</small></div>
+      <div class="font-btn" onclick="selectFont('italic', 'Poppins', this)"><span style="font-style:italic;">I</span><small>Italic</small></div>
+      <div class="font-btn" onclick="selectFont('script', 'Pacifico', this)"><span style="font-family:'Pacifico'">Aa</span><small>Script</small></div>
+      <div class="font-btn" onclick="selectFont('pixel', 'Press Start 2P', this)"><span style="font-family:'Press Start 2P';font-size:10px;">Aa</span><small>Pixel</small></div>
+      <div class="font-btn" onclick="selectFont('deco', 'Cinzel Decorative', this)"><span style="font-family:'Cinzel Decorative'">Aa</span><small>Deco</small></div>
+      <div class="font-btn" onclick="selectFont('classic', 'Orbitron', this)"><span style="font-family:'Orbitron'">Aa</span><small>Classic</small></div>
+    </div>
+  </div>
+
+  <!-- 28 Block-Eye Animations -->
+  <div class="card">
+    <div class="card-header">
+      <span>👀 Block Eye Animations (28+)</span>
+      <span style="font-size:11px; color:var(--neon-blue); cursor:pointer;" onclick="sendAnim(0, this)">🔄 Auto Cycle</span>
+    </div>
+    <div class="anim-grid" id="animGrid"></div>
+  </div>
+
+  <!-- 5 Built-in Games -->
+  <div class="card">
+    <div class="card-header">🎮 5 Built-in Mini Games</div>
+    <div class="games-grid">
+      <div class="action-box" onclick="sendGame(1, '🦖 DINO RUN', this)"><span class="emoji">🦖</span><span class="label">Dino</span></div>
+      <div class="action-box" onclick="sendGame(2, '🐦 FLAPPY', this)"><span class="emoji">🐦</span><span class="label">Flappy</span></div>
+      <div class="action-box" onclick="sendGame(3, '🚀 SPACE', this)"><span class="emoji">🚀</span><span class="label">Space</span></div>
+      <div class="action-box" onclick="sendGame(4, '🏓 PONG', this)"><span class="emoji">🏓</span><span class="label">Pong</span></div>
+      <div class="action-box" onclick="sendGame(5, '⚡ SPEED', this)"><span class="emoji">⚡</span><span class="label">Speed</span></div>
+    </div>
+  </div>
+
+  <!-- Smart Alarm & Connection -->
+  <div class="two-col">
+    <div class="card">
+      <div class="card-header">🔔 Smart Alarm</div>
+      <div class="alarm-row">
+        <input type="time" id="alarmTime" value="07:00">
+        <label class="switch">
+          <input type="checkbox" id="alarmToggle" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <button class="full-btn" onclick="setAlarm()">🕒 Set Alarm</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">🔗 Connection</div>
+      <div class="status-line" id="connStatus">
+        <div class="dot" id="connDot"></div>
+        <span id="connText">Ready</span>
+      </div>
+      <button class="full-btn" onclick="checkConnection()">🔄 Reconnect</button>
+    </div>
+  </div>
+
+  <!-- IP Settings Modal -->
+  <div id="ipModal">
+    <div class="modal-box">
+      <h3 style="margin-bottom:10px; color:var(--neon-blue);">ESP8266 IP Address</h3>
+      <input type="text" id="espIp" value="http://192.168.1.105" style="width:100%; margin-bottom:12px; text-align:center;">
+      <button class="btn-primary" style="padding:10px 20px;" onclick="saveSettings()">Save & Close</button>
+    </div>
+  </div>
+
+<script>
+  let baseUrl = localStorage.getItem('miki_ip') || 'http://192.168.1.105';
+  let selectedFont = 'bold';
+  let currentAnimId = 1;
+
+  // Hide Splash Intro after 2.2 seconds
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('splashScreen').classList.add('hide');
+    }, 2200);
+  });
+
+  function replayIntro() {
+    const splash = document.getElementById('splashScreen');
+    splash.classList.remove('hide');
+    setTimeout(() => splash.classList.add('hide'), 2200);
+  }
+
+  // 28 Block-Eye Animations Data
+  const animations = [
+    {id: 1, icon: '👀', name: 'Normal'},
+    {id: 2, icon: '😊', name: 'Happy'},
+    {id: 3, icon: '😒', name: 'Suspicious'},
+    {id: 4, icon: '😠', name: 'Angry'},
+    {id: 5, icon: '😢', name: 'Sad'},
+    {id: 6, icon: '😲', name: 'Shock'},
+    {id: 7, icon: '😉', name: 'Wink L'},
+    {id: 8, icon: '😜', name: 'Wink R'},
+    {id: 9, icon: '😴', name: 'Sleepy'},
+    {id: 10, icon: '😍', name: 'Love'},
+    {id: 11, icon: '😎', name: 'Cool'},
+    {id: 12, icon: '🙄', name: 'Look Up'},
+    {id: 13, icon: '👇', name: 'Look Down'},
+    {id: 14, icon: '👈', name: 'Look Left'},
+    {id: 15, icon: '👉', name: 'Look Right'},
+    {id: 16, icon: '😵', name: 'Dizzy'},
+    {id: 17, icon: '🔍', name: 'Scan'},
+    {id: 18, icon: '⚡', name: 'Glitch'},
+    {id: 19, icon: '🌀', name: 'Hypno'},
+    {id: 20, icon: '😆', name: 'Giggle'},
+    {id: 21, icon: '🤨', name: 'Skeptical'},
+    {id: 22, icon: '🥺', name: 'Cute'},
+    {id: 23, icon: '🤖', name: 'Cyber'},
+    {id: 24, icon: '😑', name: 'Bored'},
+    {id: 25, icon: '🤩', name: 'Starry'},
+    {id: 26, icon: '😤', name: 'Furious'},
+    {id: 27, icon: '🥳', name: 'Party'},
+    {id: 28, icon: '💤', name: 'Deep Sleep'}
+  ];
+
+  const animGrid = document.getElementById('animGrid');
+  animations.forEach((a, idx) => {
+    const div = document.createElement('div');
+    div.className = 'action-box' + (idx === 0 ? ' active' : '');
+    div.innerHTML = `<span class="emoji">${a.icon}</span><span class="label">${a.name}</span>`;
+    div.onclick = () => sendAnim(a.id, div);
+    animGrid.appendChild(div);
+  });
+
+  // Live Canvas Block Eyes Renderer (Matches Video Style)
+  const canvas = document.getElementById('eyeCanvas');
+  const ctx = canvas.getContext('2d');
+  let eyeX = 0, eyeY = 0, targetX = 0, targetY = 0, blink = false;
+
+  setInterval(() => {
+    if (currentAnimId === 1 || currentAnimId === 22) {
+      targetX = (Math.random() - 0.5) * 18;
+      targetY = (Math.random() - 0.5) * 10;
+    } else if (currentAnimId === 12) { targetX = 0; targetY = -10; }
+    else if (currentAnimId === 13) { targetX = 0; targetY = 10; }
+    else if (currentAnimId === 14) { targetX = -14; targetY = 0; }
+    else if (currentAnimId === 15) { targetX = 14; targetY = 0; }
+    else if (currentAnimId === 17) { targetX = (targetX > 0 ? -14 : 14); targetY = 0; }
+    else { targetX = 0; targetY = 0; }
+  }, 1500);
+
+  setInterval(() => {
+    blink = true;
+    setTimeout(() => blink = false, 130);
+  }, 3400);
+
+  function drawRoundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    ctx.fill();
+  }
+
+  function renderEyes() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    eyeX += (targetX - eyeX) * 0.15;
+    eyeY += (targetY - eyeY) * 0.15;
+
+    ctx.fillStyle = '#00d2ff';
+    ctx.shadowColor = '#00d2ff';
+    ctx.shadowBlur = 12;
+
+    const lx = 22 + eyeX;
+    const rx = 74 + eyeX;
+    let y = 14 + eyeY;
+    let w = 34, h = 40, r = 9;
+
+    if (blink || currentAnimId === 9 || currentAnimId === 28) {
+      drawRoundRect(lx, 32, w, 5, 2);
+      drawRoundRect(rx, 32, w, 5, 2);
+    } else if (currentAnimId === 2 || currentAnimId === 20) {
+      // Happy Arch Eyes
+      drawRoundRect(lx, y + 6, w, 26, 12);
+      drawRoundRect(rx, y + 6, w, 26, 12);
+      ctx.fillStyle = '#020813';
+      drawRoundRect(lx + 4, y + 18, w - 8, 18, 8);
+      drawRoundRect(rx + 4, y + 18, w - 8, 18, 8);
+    } else if (currentAnimId === 3 || currentAnimId === 24) {
+      // Half-lid Suspicious
+      drawRoundRect(lx, y + 14, w, 18, 5);
+      drawRoundRect(rx, y + 14, w, 18, 5);
+    } else if (currentAnimId === 7) {
+      // Wink Left
+      drawRoundRect(lx, 32, w, 5, 2);
+      drawRoundRect(rx, y, w, h, r);
+    } else if (currentAnimId === 8) {
+      // Wink Right
+      drawRoundRect(lx, y, w, h, r);
+      drawRoundRect(rx, 32, w, 5, 2);
+    } else if (currentAnimId === 6) {
+      // Shock Big Eyes
+      drawRoundRect(lx - 2, y - 4, w + 4, h + 6, 12);
+      drawRoundRect(rx - 2, y - 4, w + 4, h + 6, 12);
+    } else {
+      // Standard Block Eyes + Pupils
+      drawRoundRect(lx, y, w, h, r);
+      drawRoundRect(rx, y, w, h, r);
+      ctx.fillStyle = '#020813';
+      drawRoundRect(lx + 11 + eyeX * 0.2, y + 12 + eyeY * 0.2, 10, 14, 3);
+      drawRoundRect(rx + 11 + eyeX * 0.2, y + 12 + eyeY * 0.2, 10, 14, 3);
+    }
+    requestAnimationFrame(renderEyes);
+  }
+  renderEyes();
+
+  // Live Clock Update
+  function updateClock() {
+    const now = new Date();
+    let h = now.getHours();
+    let m = now.getMinutes();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    m = m < 10 ? '0' + m : m;
+    document.getElementById('liveTime').innerText = `${h}:${m}`;
+    document.getElementById('liveAmPm').innerText = ampm;
+
+    const months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+    const d = now.getDate() < 10 ? '0' + now.getDate() : now.getDate();
+    document.getElementById('liveDate').innerHTML = `${d} ${months[now.getMonth()]}<br>${now.getFullYear()}`;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  function selectFont(font, cssFamily, el) {
+    selectedFont = font;
+    document.querySelectorAll('.font-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('textPreview').style.fontFamily = cssFamily;
+  }
+
+  function apiCall(endpoint) {
+    fetch(baseUrl + endpoint)
+      .then(() => {
+        document.getElementById('connText').innerText = 'Connected';
+        document.getElementById('connDot').style.background = '#00ff88';
+      })
+      .catch(() => {
+        document.getElementById('connText').innerText = 'Offline';
+        document.getElementById('connDot').style.background = '#ff3366';
+      });
+  }
+
+  function sendText() {
+    const txt = document.getElementById('customText').value || 'HELLO DIPTO';
+    document.getElementById('eyeCanvas').style.display = 'none';
+    const tp = document.getElementById('textPreview');
+    tp.style.display = 'block';
+    tp.innerText = txt;
+    apiCall(`/text?msg=${encodeURIComponent(txt)}&font=${selectedFont}`);
+  }
+
+  function sendAnim(id, el) {
+    document.querySelectorAll('.action-box').forEach(b => b.classList.remove('active'));
+    if (el && el.classList.contains('action-box')) el.classList.add('active');
+    currentAnimId = (id === 0) ? 1 : id;
+    document.getElementById('textPreview').style.display = 'none';
+    document.getElementById('eyeCanvas').style.display = 'block';
+    apiCall(id === 0 ? '/mode?id=0' : `/anim?id=${id}`);
+  }
+
+  function sendGame(id, label, el) {
+    document.querySelectorAll('.action-box').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('eyeCanvas').style.display = 'none';
+    const tp = document.getElementById('textPreview');
+    tp.style.display = 'block';
+    tp.style.fontFamily = "'Press Start 2P', cursive";
+    tp.innerText = label;
+    apiCall(`/game?id=${id}`);
+  }
+
+  function setAlarm() {
+    const time = document.getElementById('alarmTime').value;
+    const active = document.getElementById('alarmToggle').checked ? 1 : 0;
+    apiCall(`/alarm?time=${time}&on=${active}`);
+    alert(`Alarm set for ${time}`);
+  }
+
+  function checkConnection() {
+    document.getElementById('connText').innerText = 'Checking...';
+    apiCall('/ping');
+  }
+
+  function openSettings() {
+    document.getElementById('espIp').value = baseUrl;
+    document.getElementById('ipModal').style.display = 'flex';
+  }
+
+  function saveSettings() {
+    baseUrl = document.getElementById('espIp').value.trim();
+    localStorage.setItem('miki_ip', baseUrl);
+    document.getElementById('ipModal').style.display = 'none';
+    checkConnection();
+  }
+</script>
+</body>
+</html>
