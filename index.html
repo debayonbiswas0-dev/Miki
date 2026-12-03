@@ -1,123 +1,36 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#071426">
-<meta name="description" content="MIKI AI Desk Pet companion app">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css">
-<title>MIKI Companion</title>
-</head>
-<body>
-<header class="top">
-  <div class="brand"><div class="orb">✦</div><div><b>MIKI</b><small>MADE BY DĪPTÖ</small></div></div>
-  <span id="connection" class="pill off">● DISCONNECTED</span>
-</header>
-<main>
-<section class="hero panel">
-  <div class="eyebrow">YOUR LITTLE AI COMPANION</div>
-  <h1 id="hello">HELLO DIPTO</h1>
-  <div class="petface" id="petface"><span>•</span><span>•</span><i></i></div>
-  <h2 id="petTitle">MIKI</h2>
-  <p id="statusLine">Ready to play with you</p>
-  <div class="connectrow">
-    <input id="espIp" value="http://192.168.1.200" aria-label="ESP8266 address">
-    <button id="connectBtn">CONNECT</button>
-  </div>
-  <p class="hint">Phone and MIKI must be on the same Wi-Fi.</p>
-</section>
-
-<nav class="tabs">
-  <button class="tab active" data-tab="home">Home</button>
-  <button class="tab" data-tab="text">Customize Text</button>
-  <button class="tab" data-tab="pet">Pet Settings</button>
-  <button class="tab" data-tab="miki">MIKI Menu</button>
+<html lang="bn"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIKI Premium</title><link rel="stylesheet" href="style.css">
+</head><body>
+<header><div><small>PERSONAL AI PET</small><h1>MIKI <span>●</span></h1></div><span id="conn" class="pill offline">● Offline</span></header>
+<nav id="nav">
+<button data-page="home" class="active">⌂<small>Home</small></button>
+<button data-page="chat">✦<small>AI Chat</small></button>
+<button data-page="voice">🎙<small>Voice</small></button>
+<button data-page="mood">◉<small>Moods</small></button>
+<button data-page="settings">⚙<small>Settings</small></button>
 </nav>
-
-<section id="home" class="page active">
-  <div class="panel">
-    <h3>MIKI's Mood</h3>
-    <div class="moods" id="moods"></div>
-    <div class="actions">
-      <button data-action="wake">Wake up</button><button data-action="sleep">Sleep</button>
-      <button data-action="goodboy">Good Boy</button><button data-action="stop">Stop Alarm</button>
-    </div>
-  </div>
-  <div class="panel">
-    <h3>Alarm Clock</h3>
-    <div class="alarmrow"><input type="time" id="alarmTime" value="07:00"><label class="switch"><input type="checkbox" id="alarmEnabled"><span></span></label><button id="saveAlarm">SAVE ALARM</button></div>
-    <p class="hint">Alarm needs Wi-Fi time synchronization (NTP).</p>
-  </div>
+<main>
+<section id="home" class="page show">
+<div class="card hero">
+<div class="topline"><span>MIKI LIVE</span><span id="deviceState">Not connected</span></div>
+<div class="clockrow"><div><div id="clock" class="clock">--:--</div><div id="alarmLine" class="muted">Alarm not set</div></div><div id="date" class="date">---</div></div>
+<div class="eyes" id="eyes"><i></i><i></i></div><div id="moodLabel" class="moodlabel">Happy mood</div>
+<div class="actions"><button id="happy">😊 Happy</button><button id="sleepy">😴 Sleepy</button><button id="surprise">😮 Surprise</button></div>
+</div>
+<div class="grid2"><div class="card stat"><label>DEVICE IP</label><strong id="ipLabel">Not connected</strong><small>ESP8266</small></div><div class="card stat"><label>ALARM</label><strong id="alarmStatus">OFF</strong><small>Device alarm</small></div></div>
+<div class="card"><h2>Connect MIKI</h2><p class="muted">Phone ও ESP8266 একই Wi-Fi-তে রাখো। IP দিয়ে Connect চাপো। সফল হলে buzzer ১ বার, LED ২ বার blink এবং OLED connection animation দেখাবে।</p><input id="deviceIp" placeholder="ESP8266 IP address"><button class="primary full" id="connect">Connect to MIKI</button><p id="connectMsg" class="muted">Not connected</p></div>
+<div class="card"><h2>Quick Controls</h2><div class="actions"><button id="refresh">↻ Refresh</button><button id="alarmQuick">⏰ Alarm ON/OFF</button><button id="homeDevice">⌂ OLED Home</button></div></div>
 </section>
-
-<section id="text" class="page">
-  <div class="panel">
-    <h3>Customize OLED Text</h3>
-    <label class="field">Your text<textarea id="customText" maxlength="80" placeholder="বাংলা অথবা English লিখুন...">Hello MIKI!</textarea></label>
-    <div class="preview-wrap"><div id="textPreview" class="text-preview">Hello MIKI!</div></div>
-    <div class="grid2">
-      <label class="field">Text language<select id="language"><option value="en">English</option><option value="bn">বাংলা</option></select></label>
-      <label class="field">Font style<select id="fontStyle"></select></label>
-      <label class="field">Font size<select id="fontSize"><option value="1">Small</option><option value="2">Large</option><option value="3">Extra large (preview)</option></select></label>
-      <label class="field">Alignment<select id="alignment"><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option></select></label>
-      <label class="field">Animation<select id="animation">
-        <option value="none">None</option><option value="fade">Fade In / Out</option>
-        <option value="type">Typewriter</option><option value="slide">Slide In</option>
-        <option value="bounce">Bounce</option><option value="blink">Blink</option>
-        <option value="marquee">Marquee</option><option value="zoom">Zoom</option>
-        <option value="wave">Wave</option><option value="glow">Glow Pulse</option>
-      </select></label>
-      <label class="field">Animation speed<select id="speed"><option value="slow">Slow</option><option value="normal" selected>Normal</option><option value="fast">Fast</option></select></label>
-      <label class="field">Scroll text<select id="scroll"><option value="off">Off</option><option value="on">On</option></select></label>
-      <label class="field">Blink text<select id="blink"><option value="off">Off</option><option value="on">On</option></select></label>
-    </div>
-    <div class="actions"><button id="previewBtn" class="secondary">PREVIEW ANIMATION</button><button id="sendText">SHOW ON MIKI</button></div>
-    <p class="hint">Animation is for the custom-text preview here. OLED hardware playback depends on the firmware renderer; this app sends the text and display settings supported by the ESP8266 API.</p>
-  </div>
+<section id="chat" class="page"><div class="card"><h2>✦ MIKI AI Chat</h2><p class="muted">Settings-এ নিজের compatible HTTPS AI endpoint সেট করো। কোনো API key আগে থেকে দেওয়া নেই।</p><div id="chatLog" class="chatlog"><div class="bubble bot">হাই! আমি MIKI। কী জানতে চাও?</div></div><div class="compose"><input id="chatInput" placeholder="Message MIKI…"><button class="primary" id="sendChat">Send</button></div></div></section>
+<section id="voice" class="page"><div class="card center"><div class="mic">🎙</div><h2>Voice Command</h2><p class="muted">Android WebView ও Speech Recognition support-এর ওপর নির্ভর করে।</p><button class="primary" id="listen">Start Listening</button><p id="heard" class="muted">Ready</p><div class="commandlist">Try: happy mood, sleepy mood, alarm on, alarm off, home screen</div></div></section>
+<section id="mood" class="page"><div class="card"><h2>📊 Mood History</h2><div id="moodHistory"></div><button id="clearHistory" class="danger">Clear History</button></div></section>
+<section id="settings" class="page">
+<div class="card"><h2>📶 Wi-Fi Manager</h2><label>Device IP</label><input id="settingsIp" placeholder="192.168.1.50"><label>New Wi-Fi SSID</label><input id="ssid" placeholder="Wi-Fi name"><label>New Wi-Fi Password</label><input id="wifiPass" type="password" placeholder="Password"><button class="primary full" id="saveWifi">Save Wi-Fi & Restart</button><p class="muted" id="wifiMsg">নতুন নেটওয়ার্কে যুক্ত হলে IP বদলাতে পারে।</p></div>
+<div class="card"><h2>🎨 Theme Studio</h2><div class="themes"><button data-theme="violet">Violet</button><button data-theme="cyan">Cyan</button><button data-theme="amber">Amber</button><button data-theme="rose">Rose</button></div></div>
+<div class="card"><h2>⏰ Smart Alarm</h2><input id="alarmTime" type="time"><label class="check"><input id="alarmEnabled" type="checkbox"> Enable alarm</label><button class="primary full" id="saveAlarm">Save Alarm</button><p class="muted">Alarm ESP8266-এর NTP clock ব্যবহার করবে।</p></div>
+<div class="card"><h2>🔄 OTA Firmware Update</h2><p class="muted">নিজের firmware .bin file ব্যবহার করো। OTA password firmware-এ সেট করতে হবে।</p><input id="otaUser" placeholder="OTA username"><input id="otaPass" type="password" placeholder="OTA password"><input id="firmware" type="file" accept=".bin"><button class="danger full" id="ota">Upload Firmware</button><p id="otaMsg" class="muted">Ready</p></div>
+<div class="card"><h2>AI Chat Setup</h2><label>Chat API URL</label><input id="aiUrl" placeholder="https://your-server/chat"><label>API key (optional)</label><input id="aiKey" type="password" placeholder="API key"><button id="saveAI">Save AI Settings</button><p class="muted">API key ফোনে local storage-এ থাকবে। বিশ্বস্ত endpoint ব্যবহার করো।</p></div>
 </section>
-
-<section id="pet" class="page">
-  <div class="panel">
-    <h3>Pet Settings</h3>
-    <label class="field">Pet name<input id="petName" maxlength="16" value="MIKI"></label>
-    <button id="saveName">SAVE PET NAME</button>
-    <p class="hint">Startup greeting: HELLO DIPTO, then your pet's name.</p>
-  </div>
-</section>
-
-<section id="miki" class="page">
-  <div class="panel">
-    <div class="section-head"><h3>MIKI OLED Live Display</h3><span id="oledLive" class="mini-status">PREVIEW</span></div>
-    <div class="oled-shell"><div class="oled-screen" id="oledScreen"><div class="oled-top"><span id="oledName">MIKI</span><span id="oledMood">HAPPY</span></div><div class="oled-face" id="oledFace"><i></i><i></i><b></b></div><div class="oled-bottom" id="oledBottom">HELLO DIPTO!</div></div></div>
-    <p class="hint">ESP8266 connected থাকলে এই Display MIKI-র OLED-এর Mood, Menu ও Alarm Status অনুসরণ করবে। Offline হলে এটি Preview Mode।</p>
-  </div>
-  <div class="panel">
-    <h3>MIKI Menu</h3>
-    <div class="actions"><button id="openMikiMenu">OPEN MIKI MENU</button><button id="closeMikiMenu" class="secondary">CLOSE MENU</button></div>
-    <div class="menu-preview" id="menuPreview"><b>MIKI MENU</b><span>১. Button পরিচিতি</span><span>২. Alarm সেট</span><span>৩. Game Mode</span><span>৪. Exit</span></div>
-  </div>
-  <div class="panel">
-    <h3>বাংলায় MIKI-র Button পরিচিতি</h3>
-    <div class="guide-list">
-      <p><b>একবার চাপ:</b> Menu-তে পরের অপশন / সাধারণ অবস্থায় Mood পরিবর্তন।</p>
-      <p><b>দুইবার চাপ:</b> Menu-র অপশন নির্বাচন।</p>
-      <p><b>তিনবার চাপ:</b> MIKI Menu খোলা।</p>
-      <p><b>চেপে ধরে রাখা:</b> Menu থেকে বের হওয়া / সাধারণ অবস্থায় Good Boy Mode চালু বা বন্ধ।</p>
-      <p><b>Alarm সেট:</b> Menu → Alarm সেট। একবার চাপলে Hour/Minute বাড়বে, দুইবার চাপলে পরের ধাপে যাবে এবং Save হবে।</p>
-      <p><b>Alarm বন্ধ:</b> Alarm বাজলে Button একবার চাপলেই বন্ধ হবে।</p>
-    </div>
-  </div>
-  <div class="panel">
-    <h3>Game Center</h3><p>মোবাইলের Touch দিয়ে খেলো। OLED Game Mode-এ Button দিয়ে Reaction Game-ও চালানো যাবে।</p>
-    <div class="game-grid" id="gameGrid">
-      <button data-game="memory">🧠 Memory Match</button><button data-game="tictactoe">❎ Tic Tac Toe</button><button data-game="reaction">⚡ Reaction Test</button><button data-game="coin">🪙 Coin Catcher</button><button data-game="snake">🐍 Snake</button><button data-game="space">🚀 Space Shooter</button>
-    </div>
-    <div class="game-box" id="gameBox"><b>Choose a game</b><p>একটি গেম বেছে নাও।</p></div>
-  </div>
-</section>
-</main>
-<footer>MIKI <span>— made by DĪPTÖ</span></footer>
-<script src="app.js"></script>
-</body>
-</html>
+</main><div id="toast"></div><script src="app.js"></script></body></html>
