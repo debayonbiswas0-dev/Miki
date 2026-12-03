@@ -1,36 +1,278 @@
-<!doctype html>
-<html lang="bn"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MIKI Premium</title><link rel="stylesheet" href="style.css">
-</head><body>
-<header><div><small>PERSONAL AI PET</small><h1>MIKI <span>●</span></h1></div><span id="conn" class="pill offline">● Offline</span></header>
-<nav id="nav">
-<button data-page="home" class="active">⌂<small>Home</small></button>
-<button data-page="chat">✦<small>AI Chat</small></button>
-<button data-page="voice">🎙<small>Voice</small></button>
-<button data-page="mood">◉<small>Moods</small></button>
-<button data-page="settings">⚙<small>Settings</small></button>
-</nav>
-<main>
-<section id="home" class="page show">
-<div class="card hero">
-<div class="topline"><span>MIKI LIVE</span><span id="deviceState">Not connected</span></div>
-<div class="clockrow"><div><div id="clock" class="clock">--:--</div><div id="alarmLine" class="muted">Alarm not set</div></div><div id="date" class="date">---</div></div>
-<div class="eyes" id="eyes"><i></i><i></i></div><div id="moodLabel" class="moodlabel">Happy mood</div>
-<div class="actions"><button id="happy">😊 Happy</button><button id="sleepy">😴 Sleepy</button><button id="surprise">😮 Surprise</button></div>
-</div>
-<div class="grid2"><div class="card stat"><label>DEVICE IP</label><strong id="ipLabel">Not connected</strong><small>ESP8266</small></div><div class="card stat"><label>ALARM</label><strong id="alarmStatus">OFF</strong><small>Device alarm</small></div></div>
-<div class="card"><h2>Connect MIKI</h2><p class="muted">Phone ও ESP8266 একই Wi-Fi-তে রাখো। IP দিয়ে Connect চাপো। সফল হলে buzzer ১ বার, LED ২ বার blink এবং OLED connection animation দেখাবে।</p><input id="deviceIp" placeholder="ESP8266 IP address"><button class="primary full" id="connect">Connect to MIKI</button><p id="connectMsg" class="muted">Not connected</p></div>
-<div class="card"><h2>Quick Controls</h2><div class="actions"><button id="refresh">↻ Refresh</button><button id="alarmQuick">⏰ Alarm ON/OFF</button><button id="homeDevice">⌂ OLED Home</button></div></div>
-</section>
-<section id="chat" class="page"><div class="card"><h2>✦ MIKI AI Chat</h2><p class="muted">Settings-এ নিজের compatible HTTPS AI endpoint সেট করো। কোনো API key আগে থেকে দেওয়া নেই।</p><div id="chatLog" class="chatlog"><div class="bubble bot">হাই! আমি MIKI। কী জানতে চাও?</div></div><div class="compose"><input id="chatInput" placeholder="Message MIKI…"><button class="primary" id="sendChat">Send</button></div></div></section>
-<section id="voice" class="page"><div class="card center"><div class="mic">🎙</div><h2>Voice Command</h2><p class="muted">Android WebView ও Speech Recognition support-এর ওপর নির্ভর করে।</p><button class="primary" id="listen">Start Listening</button><p id="heard" class="muted">Ready</p><div class="commandlist">Try: happy mood, sleepy mood, alarm on, alarm off, home screen</div></div></section>
-<section id="mood" class="page"><div class="card"><h2>📊 Mood History</h2><div id="moodHistory"></div><button id="clearHistory" class="danger">Clear History</button></div></section>
-<section id="settings" class="page">
-<div class="card"><h2>📶 Wi-Fi Manager</h2><label>Device IP</label><input id="settingsIp" placeholder="192.168.1.50"><label>New Wi-Fi SSID</label><input id="ssid" placeholder="Wi-Fi name"><label>New Wi-Fi Password</label><input id="wifiPass" type="password" placeholder="Password"><button class="primary full" id="saveWifi">Save Wi-Fi & Restart</button><p class="muted" id="wifiMsg">নতুন নেটওয়ার্কে যুক্ত হলে IP বদলাতে পারে।</p></div>
-<div class="card"><h2>🎨 Theme Studio</h2><div class="themes"><button data-theme="violet">Violet</button><button data-theme="cyan">Cyan</button><button data-theme="amber">Amber</button><button data-theme="rose">Rose</button></div></div>
-<div class="card"><h2>⏰ Smart Alarm</h2><input id="alarmTime" type="time"><label class="check"><input id="alarmEnabled" type="checkbox"> Enable alarm</label><button class="primary full" id="saveAlarm">Save Alarm</button><p class="muted">Alarm ESP8266-এর NTP clock ব্যবহার করবে।</p></div>
-<div class="card"><h2>🔄 OTA Firmware Update</h2><p class="muted">নিজের firmware .bin file ব্যবহার করো। OTA password firmware-এ সেট করতে হবে।</p><input id="otaUser" placeholder="OTA username"><input id="otaPass" type="password" placeholder="OTA password"><input id="firmware" type="file" accept=".bin"><button class="danger full" id="ota">Upload Firmware</button><p id="otaMsg" class="muted">Ready</p></div>
-<div class="card"><h2>AI Chat Setup</h2><label>Chat API URL</label><input id="aiUrl" placeholder="https://your-server/chat"><label>API key (optional)</label><input id="aiKey" type="password" placeholder="API key"><button id="saveAI">Save AI Settings</button><p class="muted">API key ফোনে local storage-এ থাকবে। বিশ্বস্ত endpoint ব্যবহার করো।</p></div>
-</section>
-</main><div id="toast"></div><script src="app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MIKI ♡ — Smart Desk Companion</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="brand-wrap" onclick="navigateTo('home')" style="cursor:pointer;">
+      <div class="miki-logo-badge" aria-label="MIKI Logo">
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+          <rect x="3" y="6" width="26" height="20" rx="6" stroke="#00F0FF" stroke-width="2.2"/>
+          <circle cx="11.5" cy="16" r="2.8" fill="#00F0FF"/>
+          <circle cx="20.5" cy="16" r="2.8" fill="#00F0FF"/>
+          <path d="M16 23.5C16 23.5 13.5 21.8 13.5 20.4C13.5 19.6 14.1 19 14.9 19C15.4 19 15.8 19.3 16 19.7C16.2 19.3 16.6 19 17.1 19C17.9 19 18.5 19.6 18.5 20.4C18.5 21.8 16 23.5 16 23.5Z" fill="#FF3B8D"/>
+        </svg>
+      </div>
+      <div class="brand-title">MIKI <span class="brand-heart">♡</span></div>
+    </div>
+
+    <div class="status-pills">
+      <span class="pill"><span id="conn-dot" class="dot offline"></span><span id="conn-text">Connecting</span></span>
+      <span class="pill" id="wifi-pill-text">AP Mode</span>
+    </div>
+  </header>
+
+  <div id="toast" class="toast">Ready</div>
+
+  <main class="container">
+
+    <section id="view-home" class="view-section active">
+      <div class="hero-card">
+        <div class="hero-top-meta">
+          <span id="hero-mood-badge" class="mood-badge">☺️ HAPPY</span>
+          <span id="hero-alarm-tag" class="alarm-mini-tag">⏰ OFF</span>
+        </div>
+
+        <div id="hero-eyes" class="eyes-stage" data-mood="happy">
+          <div class="eye-socket">
+            <div class="eye-pupil">
+              <div class="eye-glint-lg"></div>
+              <div class="eye-glint-sm"></div>
+            </div>
+          </div>
+          <div class="eye-socket">
+            <div class="eye-pupil">
+              <div class="eye-glint-lg"></div>
+              <div class="eye-glint-sm"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-clock-row">
+          <div id="hero-time" class="hero-time">12:00 PM</div>
+          <div id="hero-date" class="hero-date">04 Dec 2026</div>
+        </div>
+      </div>
+
+      <div class="menu-grid">
+        <button class="menu-card" onclick="navigateTo('mood')">
+          <span class="menu-icon">☺</span>
+          <span class="menu-title">MOOD</span>
+          <span class="menu-sub">15 Expressions &amp; Pulses</span>
+        </button>
+
+        <button class="menu-card" onclick="navigateTo('clock')">
+          <span class="menu-icon">◷</span>
+          <span class="menu-title">CLOCK</span>
+          <span class="menu-sub">UTC+6 NTP Sync</span>
+        </button>
+
+        <button class="menu-card" onclick="navigateTo('alarm')">
+          <span class="menu-icon">⏰</span>
+          <span class="menu-title">ALARM</span>
+          <span class="menu-sub">Standalone Firmware</span>
+        </button>
+
+        <button class="menu-card" onclick="navigateTo('settings')">
+          <span class="menu-icon">⚙</span>
+          <span class="menu-title">SETTINGS</span>
+          <span class="menu-sub">OLED &amp; Buzzer Config</span>
+        </button>
+
+        <button class="menu-card" onclick="navigateTo('wifi')">
+          <span class="menu-icon">📶</span>
+          <span class="menu-title">Wi-Fi CONNECTION</span>
+          <span class="menu-sub">AP + STA Dual Mode</span>
+        </button>
+
+        <button class="menu-card" onclick="navigateTo('about')">
+          <span class="menu-icon">ⓘ</span>
+          <span class="menu-title">ABOUT MIKI</span>
+          <span class="menu-sub">Hardware &amp; Controls</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="view-mood" class="view-section">
+      <div class="section-header">
+        <h2 class="section-title">SELECT MIKI MOOD (15)</h2>
+        <button class="back-btn" onclick="navigateTo('home')">← Home</button>
+      </div>
+      <div id="mood-grid" class="mood-grid"></div>
+    </section>
+
+    <section id="view-clock" class="view-section">
+      <div class="section-header">
+        <h2 class="section-title">DIGITAL CLOCK (UTC+6)</h2>
+        <button class="back-btn" onclick="navigateTo('home')">← Home</button>
+      </div>
+
+      <div class="panel-card big-clock-display">
+        <div id="clock-big-time" class="big-time">12:00 PM</div>
+        <div id="clock-big-date" class="big-date">04 Dec 2026</div>
+      </div>
+
+      <div class="panel-card">
+        <div class="info-row">
+          <span>Timezone</span>
+          <strong style="color:var(--cyan);">Bangladesh (UTC+6)</strong>
+        </div>
+        <div class="info-row">
+          <span>NTP Sync Status</span>
+          <strong id="clock-ntp-status">Syncing...</strong>
+        </div>
+        <div class="info-row">
+          <span>24-Hour Time Format</span>
+          <label class="switch">
+            <input type="checkbox" id="clock-24h-toggle" onchange="applySettings({is24h: this.checked})" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-alarm" class="view-section">
+      <div class="section-header">
+        <h2 class="section-title">ALARM CLOCK</h2>
+        <button class="back-btn" onclick="navigateTo('home')">← Home</button>
+      </div>
+
+      <div class="panel-card">
+        <div class="info-row">
+          <span>Saved Alarm</span>
+          <strong id="saved-alarm-display" style="font-size:1.25rem; color:var(--cyan);">06:30 AM</strong>
+        </div>
+        <div class="info-row">
+          <span>Status</span>
+          <strong id="alarm-status-text">DISABLED</strong>
+        </div>
+        <div class="info-row">
+          <span>Enable Alarm</span>
+          <label class="switch">
+            <input type="checkbox" id="alarm-enabled-toggle" onchange="toggleAlarmDirect(this.checked)" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <label style="display:block; margin-top:14px; font-size:0.85rem; color:var(--text-muted);">Set New Alarm Time</label>
+        <input type="time" id="alarm-time-picker" class="time-input" value="06:30" />
+
+        <button class="btn-primary" onclick="saveAlarm()">SAVE &amp; ARM ALARM</button>
+        <button class="btn-secondary" onclick="testBuzzer()">🔔 TEST ACTIVE BUZZER (D0)</button>
+      </div>
+
+      <div class="panel-card" style="font-size:0.82rem; color:var(--text-muted); line-height:1.5;">
+        <strong style="color:var(--cyan);">Hardware Note:</strong> Alarm executes directly on the ESP8266 firmware and persists in EEPROM even if you close this browser or disconnect Wi-Fi. Because no RTC module is installed, keep USB power connected (after power loss, NTP re-syncs automatically via <code>@samung</code>).
+      </div>
+    </section>
+
+    <section id="view-settings" class="view-section">
+      <div class="section-header">
+        <h2 class="section-title">SYSTEM SETTINGS</h2>
+        <button class="back-btn" onclick="navigateTo('home')">← Home</button>
+      </div>
+
+      <div class="panel-card">
+        <div style="margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+            <span>OLED Brightness</span>
+            <strong id="brightness-val" style="color:var(--cyan);">180</strong>
+          </div>
+          <input type="range" id="brightness-slider" min="10" max="255" value="180"
+                 oninput="updateBrightnessLabel(this.value)"
+                 onchange="applySettings({brightness: this.value})" />
+        </div>
+
+        <div class="info-row">
+          <span>Active Buzzer Sound (D0)</span>
+          <label class="switch">
+            <input type="checkbox" id="sound-toggle" checked onchange="applySettings({sound: this.checked})" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="info-row">
+          <span>24-Hour Clock Format</span>
+          <label class="switch">
+            <input type="checkbox" id="format24-toggle" onchange="applySettings({is24h: this.checked})" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="info-row">
+          <span>Device Link</span>
+          <strong id="settings-conn-status" style="font-size:0.8rem; color:var(--cyan);">Checking...</strong>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <button class="btn-secondary" onclick="restartDevice()">↻ RESTART MIKI DEVICE</button>
+        <button class="btn-danger" onclick="factoryReset()">⚠ FACTORY RESET</button>
+      </div>
+    </section>
+
+    <section id="view-wifi" class="view-section">
+      <div class="section-header">
+        <h2 class="section-title">WI-FI SYSTEM (AP + STA)</h2>
+        <button class="back-btn" onclick="navigateTo('home')">← Home</button>
+      </div>
+
+      <div class="panel-card">
+        <h3 style="font-size:0.95rem; color:var(--cyan); margin-bottom:8px;">1. MIKI Direct Hotspot (AP Mode)</h3>
+        <div class="info-row"><span>Hotspot SSID</span><strong>I'M MIKI</strong></div>
+        <div class="info-row"><span>Password</span><strong>miki12345</strong></div>
+        <div class="info-row"><span>Dashboard URL</span><strong>http://192.168.4.1</strong></div>
+      </div>
+
+      <div class="panel-card">
+        <h3 style="font-size:0.95rem; color:var(--cyan); margin-bottom:8px;">2. Home Wi-Fi NTP Sync (STA Mode)</h3>
+        <div class="info-row"><span>Target Router SSID</span><strong>@samung</strong></div>
+        <div class="info-row"><span>NTP Status</span><strong id="wifi-sta-status">Checking...</strong></div>
+      </div>
+    </section>
+
+    <section id="view-about" class="view-section">
+      <div class="section-header">
+        <h2 class="section-title">ABOUT MIKI ♡</h2>
+        <button class="back-btn" onclick="navigateTo('home')">← Home</button>
+      </div>
+
+      <div class="panel-card" style="line-height:1.6; font-size:0.88rem;">
+        <p style="margin-bottom:10px;"><strong style="color:var(--cyan);">MIKI ♡</strong> is a custom ESP8266 smart desk companion featuring a 0.96" monochrome SSD1306 OLED face, 15 emotional expressions, active buzzer rhythmic pulse feedback on D0, and a single-button Roman-numeral navigation system.</p>
+        <div class="info-row"><span>Single Button Controls</span><strong>I Back | II Next | III Select</strong></div>
+        <div class="info-row"><span>Microcontroller</span><strong>ESP8266 NodeMCU</strong></div>
+        <div class="info-row"><span>Display</span><strong>0.96" SSD1306 (128×64 I2C)</strong></div>
+        <div class="info-row"><span>Audio Output</span><strong>Active Buzzer (D0 / GPIO16)</strong></div>
+        <div class="info-row"><span>Voice / Mic</span><strong>None (Buzzer Pulses Only)</strong></div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-nav="home" onclick="navigateTo('home')">
+      <span class="nav-icon">⌂</span>
+      <span>Home</span>
+    </button>
+    <button class="nav-btn" data-nav="mood" onclick="navigateTo('mood')">
+      <span class="nav-icon">☺</span>
+      <span>Mood</span>
+    </button>
+    <button class="nav-btn" data-nav="alarm" onclick="navigateTo('alarm')">
+      <span class="nav-icon">⏰</span>
+      <span>Alarm</span>
+    </button>
+    <button class="nav-btn" data-nav="settings" onclick="navigateTo('settings')">
+      <span class="nav-icon">⚙</span>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <script src="/script.js"></script>
+</body>
+</html>
